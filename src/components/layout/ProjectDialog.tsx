@@ -382,7 +382,7 @@ export function ProjectDialog({
                   <div className="project-footer">
                     <span>OR</span>
                     <a
-                      href="https://wa.me/+212689794168"
+                      href="https://wa.me/+212679894168"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
