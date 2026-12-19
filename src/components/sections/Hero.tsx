@@ -15,26 +15,17 @@ export function Hero() {
           <motion.div
             className="absolute inset-0"
             animate={reduce ? {} : { rotate: 360 }}
-            transition={reduce ? {} : { duration: 20, repeat: Infinity, ease: 'linear'[STRIPPED 41 bytes]"0 0 360 360" className="h-full w-full">
+            transition={reduce ? {} : { duration: 20, repeat: Infinity, ease: 'linear' }}
+          >
+            <svg viewBox="0 0 360 360" className="h-full w-full">
               <defs>
-                <path
-                  id="ring"
-                  d="M 180,180 m -150,0 a 150,150 0 1,1 300,0 a 150,150 0 1,1 -300,0"
-                />
+                <path id="ring" d="M 180,180 m -150,0 a 150,150 0 1,1 300,0 a 150,150 0 1,1 -300,0" />
               </defs>
-              <text
-                className="fill-muted"
-                style={{
-                  fontSize: 13,
-                  letterSpacing: '0.35em',
-                  fontFamily: 'JetBrains Mono, monospace',
-                }}
-              >
+              <text className="fill-muted" style={{ fontSize: 13, letterSpacing: '0.35em', fontFamily: 'JetBrains Mono, monospace' }}>
                 <textPath href="#ring">{ringText.repeat(3)}</textPath>
               </text>
             </svg>
           </motion.div>
-
           <div
             className="absolute inset-[14%] overflow-hidden rounded-full border"
             style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
@@ -66,10 +57,7 @@ export function Hero() {
             {profile.monoLabel}
           </motion.p>
 
-          <h1
-            className="mt-4 font-display leading-[0.95] tracking-tight"
-            style={{ fontSize: 'clamp(3rem, 8vw, 7rem)' }}
-          >
+          <h1 className="mt-4 font-display leading-[0.95] tracking-tight" style={{ fontSize: 'clamp(3rem, 8vw, 7rem)' }}>
             <span className="sr-only">Abdelkarim Ait Yahia</span>
             {profile.headlineLines.map((line, i) => (
               <span key={i} className="block overflow-hidden">
@@ -77,11 +65,7 @@ export function Hero() {
                   className="block"
                   initial={{ y: '110%' }}
                   animate={{ y: '0%' }}
-                  transition={{
-                    duration: 0.9,
-                    delay: 0.15 + i * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  transition={{ duration: 0.9, delay: 0.15 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {line}
                 </motion.span>
@@ -112,23 +96,10 @@ export function Hero() {
             >
               See my work <ArrowDown size={14} />
             </a>
-
             <a
               href="#pricing"
               className="inline-flex items-center gap-2 rounded-full border px-6 py-3 font-mono text-[12px] uppercase tracking-[0.18em] transition-all duration-200 hover:-translate-y-[1px]"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'var(--surface)',
-                color: 'var(--text)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'var(--surface-2)';
-                e.currentTarget.style.borderColor = 'var(--text)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'var(--surface)';
-                e.currentTarget.style.borderColor = 'var(--border)';
-              }}
+              style={{ borderColor: 'var(--border)', background: 'var(--surface)', color: 'var(--text)' }}
             >
               See prices
             </a>
