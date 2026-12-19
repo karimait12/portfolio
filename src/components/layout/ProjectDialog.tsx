@@ -1,14 +1,25 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  ArrowUpRight,
+  CheckCircle2,
+  Loader2,
+} from 'lucide-react';
 
 type ProjectDialogProps = {
   open: boolean;
   onClose: () => void;
 };
 
-const plans = ['Start', 'Business', 'Growth', 'Final Boss', 'Not sure'];
+const plans = [
+  'Start',
+  'Business',
+  'Growth',
+  'Final Boss',
+  'Not sure',
+];
 
 const websiteTypes = [
   'Business website',
@@ -20,7 +31,10 @@ const websiteTypes = [
   'Other',
 ];
 
-export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
+export function ProjectDialog({
+  open,
+  onClose,
+}: ProjectDialogProps) {
   const [plan, setPlan] = useState('Not sure');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -30,7 +44,7 @@ export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
     if (!open) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !loading) onClose();
     };
 
     document.body.style.overflow = 'hidden';
@@ -40,14 +54,18 @@ export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onClose, loading]);
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
     e.preventDefault();
     setError('');
 
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = Object.fromEntries(
+      new FormData(form).entries()
+    );
 
     if (!data.phone && !data.email) {
       setError('Please provide your phone number or email.');
@@ -59,17 +77,26 @@ export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
     try {
       const response = await fetch('/api/projects', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, plan }),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...data,
+          plan,
+        }),
       });
 
-      if (!response.ok) throw new Error('Request failed');
+      if (!response.ok) {
+        throw new Error('Request failed');
+      }
 
       setSuccess(true);
       form.reset();
       setPlan('Not sure');
     } catch {
-      setError('Something went wrong. Please try again or contact me on WhatsApp.');
+      setError(
+        'Something went wrong. Please try again or contact me on WhatsApp.'
+      );
     } finally {
       setLoading(false);
     }
@@ -79,139 +106,196 @@ export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-3 sm:p-6"
+          className="project-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) onClose();
-          }}
-          style={{
-            background: 'rgba(20, 10, 35, 0.72)',
-            backdropFilter: 'blur(12px)',
+            if (
+              e.target === e.currentTarget &&
+              !loading
+            ) {
+              onClose();
+            }
           }}
         >
           <motion.div
-            initial={{ opacity: 0, y: 35, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.97 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative my-auto w-full max-w-[650px] overflow-hidden rounded-[32px] bg-white text-[#171025] shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-title"
+            className="project-modal"
+            initial={{
+              opacity: 0,
+              y: 30,
+              scale: 0.97,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+            }}
+            exit={{
+              opacity: 0,
+              y: 20,
+              scale: 0.98,
+            }}
+            transition={{
+              duration: 0.35,
+              ease: [0.22, 1, 0.36, 1],
+            }}
           >
-            <div className="max-h-[90dvh] overflow-y-auto p-6 sm:p-10">
+            <div className="project-modal-inner">
 
               {/* Header */}
-              <div className="mb-8 flex items-start justify-between gap-4">
+              <div className="project-header">
                 <div>
-                  <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-violet-600">
-                    ZA WA9 STUDIO · NEW PROJECT
-                  </p>
-                  <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-                    LET'S BUILD{' '}
-                    <span className="font-serif font-normal italic text-violet-600">
-                      your
-                    </span>{' '}
-                    SITE
+                  <span className="project-eyebrow">
+                    <span className="project-dot" />
+                    NEW PROJECT / 001
+                  </span>
+
+                  <h2
+                    id="project-title"
+                    className="project-heading"
+                  >
+                    LET'S BUILD
+                    <br />
+                    <span>YOUR NEXT IDEA.</span>
                   </h2>
-                  <p className="mt-4 max-w-md text-sm leading-7 text-[#777187] sm:text-base">
-                    Tell me a little about your business. I'll look at it
-                    and get back to you with next steps.
+
+                  <p className="project-description">
+                    Have a project in mind? Tell me about it.
+                    Let's make something great together.
                   </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={onClose}
+                  disabled={loading}
                   aria-label="Close dialog"
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f5f1fc] transition hover:bg-[#eae1fa]"
+                  className="project-close"
                 >
-                  <X size={21} />
+                  <X size={19} />
                 </button>
               </div>
 
+              <div className="project-divider" />
+
               {success ? (
-                <div className="py-12 text-center">
-                  <CheckCircle2 className="mx-auto mb-4 text-green-500" size={52} />
-                  <h3 className="text-2xl font-bold">Request received!</h3>
-                  <p className="mt-3 text-[#777187]">
-                    Thank you! I'll get back to you soon.
+                <motion.div
+                  className="project-success"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <CheckCircle2 size={42} />
+
+                  <h3>REQUEST RECEIVED.</h3>
+
+                  <p>
+                    Thanks for reaching out.
+                    I'll get back to you as soon as possible.
                   </p>
+
                   <button
+                    type="button"
+                    className="project-submit"
                     onClick={() => {
                       setSuccess(false);
                       onClose();
                     }}
-                    className="mt-7 rounded-full bg-[#ffdf55] px-8 py-3 font-bold"
                   >
-                    Close
+                    Back to portfolio
+                    <ArrowUpRight size={17} />
                   </button>
-                </div>
+                </motion.div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form
+                  onSubmit={handleSubmit}
+                  className="project-form"
+                >
 
-                  {/* Name */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold">Your name</label>
+                  {/* Personal information */}
+                  <div className="project-section-label">
+                    <span>01</span>
+                    PERSONAL INFORMATION
+                  </div>
+
+                  <div className="project-field">
+                    <label htmlFor="project-name">
+                      Your name *
+                    </label>
                     <input
+                      id="project-name"
                       name="name"
                       required
-                      placeholder="Your full name"
+                      placeholder="John Doe"
                       className="project-input"
                     />
                   </div>
 
-                  {/* Business */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold">Business name</label>
+                  <div className="project-field">
+                    <label htmlFor="project-business">
+                      Business name
+                    </label>
                     <input
+                      id="project-business"
                       name="business"
-                      placeholder="Optional"
+                      placeholder="Your business (optional)"
                       className="project-input"
                     />
                   </div>
 
-                  {/* Contact */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold">
-                        WhatsApp / phone
+                  <div className="project-grid">
+                    <div className="project-field">
+                      <label htmlFor="project-phone">
+                        WhatsApp / Phone
                       </label>
                       <input
+                        id="project-phone"
                         name="phone"
                         type="tel"
-                        placeholder="+212 6... or +44 7..."
+                        placeholder="+212 6..."
                         className="project-input"
                       />
                     </div>
 
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold">Email</label>
+                    <div className="project-field">
+                      <label htmlFor="project-email">
+                        Email
+                      </label>
                       <input
+                        id="project-email"
                         name="email"
                         type="email"
-                        placeholder="you@business.com"
+                        placeholder="you@email.com"
                         className="project-input"
                       />
                     </div>
                   </div>
 
-                  <p className="-mt-2 text-xs text-[#9690a5]">
+                  <p className="project-hint">
                     Phone or email, at least one, so I can reply.
                   </p>
 
-                  {/* Plans */}
-                  <div>
-                    <label className="mb-3 block text-sm font-semibold">Plan</label>
-                    <div className="flex flex-wrap gap-2">
+                  {/* Project details */}
+                  <div className="project-section-label">
+                    <span>02</span>
+                    PROJECT DETAILS
+                  </div>
+
+                  <div className="project-field">
+                    <label>Choose your plan</label>
+
+                    <div className="project-plans">
                       {plans.map((item) => (
                         <button
                           key={item}
                           type="button"
                           onClick={() => setPlan(item)}
-                          className={`rounded-full border px-5 py-3 text-sm font-bold transition-all ${
-                            plan === item
-                              ? 'border-[#170d27] bg-[#170d27] text-[#ffdf55]'
-                              : 'border-[#e8e2f2] bg-white text-[#170d27] hover:border-violet-400'
+                          aria-pressed={plan === item}
+                          className={`project-plan ${
+                            plan === item ? 'selected' : ''
                           }`}
                         >
                           {item}
@@ -220,68 +304,101 @@ export function ProjectDialog({ open, onClose }: ProjectDialogProps) {
                     </div>
                   </div>
 
-                  {/* Website Type */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold">
-                      Type of website
+                  <div className="project-grid">
+                    <div className="project-field">
+                      <label htmlFor="project-type">
+                        Website type
+                      </label>
+                      <select
+                        id="project-type"
+                        name="websiteType"
+                        defaultValue="Business website"
+                        className="project-input"
+                      >
+                        {websiteTypes.map((type) => (
+                          <option key={type} value={type}>
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="project-field">
+                      <label htmlFor="project-country">
+                        Country
+                      </label>
+                      <input
+                        id="project-country"
+                        name="country"
+                        defaultValue="Morocco"
+                        required
+                        className="project-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="project-field">
+                    <label htmlFor="project-description-input">
+                      Tell me about your project *
                     </label>
-                    <select name="websiteType" className="project-input" defaultValue="Business website">
-                      {websiteTypes.map((type) => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Country */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold">Country</label>
-                    <input
-                      name="country"
-                      defaultValue="Morocco"
-                      required
-                      className="project-input"
-                    />
-                  </div>
-
-                  {/* Project */}
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold">Your project</label>
                     <textarea
+                      id="project-description-input"
                       name="project"
                       required
                       rows={4}
-                      placeholder="What do you sell, who are your clients, any site you like..."
-                      className="project-input resize-y"
+                      placeholder="What do you do? Who are your clients? What's your vision?"
+                      className="project-input project-textarea"
                     />
                   </div>
 
                   {error && (
-                    <p role="alert" className="text-sm text-red-600">{error}</p>
+                    <p className="project-error" role="alert">
+                      {error}
+                    </p>
                   )}
 
                   {/* Submit */}
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#ffdf55] px-6 py-5 font-bold text-[#170d27] shadow-[0_6px_0_#d4ad20] transition hover:-translate-y-0.5 hover:shadow-[0_8px_0_#d4ad20] disabled:opacity-60"
+                    className="project-submit"
                   >
-                    {loading ? 'Sending...' : 'Send my request'}
-                    {!loading && <ArrowUpRight size={19} />}
+                    {loading ? (
+                      <>
+                        Sending request...
+                        <Loader2
+                          size={17}
+                          className="animate-spin"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        Send project request
+                        <ArrowUpRight size={18} />
+                      </>
+                    )}
                   </button>
 
-                  <p className="pt-2 text-center text-sm text-[#777187]">
-                    Prefer to chat?{' '}
+                  <div className="project-footer">
+                    <span>OR</span>
                     <a
                       href="https://wa.me/YOUR_PHONE_NUMBER"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-bold text-violet-600 hover:underline"
                     >
-                      Message me on WhatsApp
+                      Let's talk on WhatsApp
+                      <ArrowUpRight size={13} />
                     </a>
-                  </p>
+                  </div>
+
                 </form>
               )}
+
+              <div className="project-bottom">
+                <span>© YOUR PORTFOLIO</span>
+                <span>BUILT WITH PURPOSE.</span>
+              </div>
+
             </div>
           </motion.div>
         </motion.div>
