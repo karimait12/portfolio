@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { useLenis } from './hooks/useLenis';
+import { Pricing } from '../components/sections/Pricing';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { Hero } from './components/sections/Hero';
@@ -27,6 +28,7 @@ function Portfolio() {
         <Experience />
         <Stack />
         <Projects />
+        <Pricing />
         <Contact />
       </main>
       <Footer />
