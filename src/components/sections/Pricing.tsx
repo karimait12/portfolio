@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
+import { ProjectDialog } from './layout/ProjectDialog';
 
 const plans = [
   {
-    id: 'start',
+    id: 'Start',
     level: 'LEVEL 1',
     name: 'START',
     description: 'For freelancers and new businesses that need to be found.',
@@ -14,7 +16,7 @@ const plans = [
     featured: false,
   },
   {
-    id: 'business',
+    id: 'Business',
     level: 'LEVEL 2',
     name: 'BUSINESS',
     description: 'For local businesses that want clients every week.',
@@ -25,21 +27,25 @@ const plans = [
     featured: true,
   },
   {
-    id: 'scale',
+    id: 'Growth',
     level: 'LEVEL 3',
-    name: 'SCALE',
+    name: 'GROWTH',
     description: 'For brands that need a shop or custom system to grow.',
     price: 1499,
     progress: 100,
     features: ['E-commerce or custom system', 'Admin dashboard', 'Payments integration', 'Advanced SEO + Analytics', '3 rounds of changes', 'Priority support'],
-    cta: 'Choose Scale',
+    cta: 'Choose Growth',
     featured: false,
   },
 ];
 
 export function Pricing() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState('Not sure');
+
   const choosePlan = (plan: string) => {
-    window.dispatchEvent(new CustomEvent('open-project-dialog', { detail: { plan } }));
+    setSelectedPlan(plan);
+    setDialogOpen(true);
   };
 
   return (
@@ -125,6 +131,12 @@ export function Pricing() {
           ))}
         </div>
       </div>
+
+      <ProjectDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        initialPlan={selectedPlan}
+      />
     </section>
   );
 }
