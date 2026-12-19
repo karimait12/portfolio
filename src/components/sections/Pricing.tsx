@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
-import { ProjectDialog } from './layout/ProjectDialog';
+import { ProjectDialog } from '../layout/ProjectDialog';
 
 const plans = [
   {
