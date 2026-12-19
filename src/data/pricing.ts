@@ -16,7 +16,7 @@ export const pricingPlans: PricingPlan[] = [
     level: 'LEVEL 1',
     name: 'START',
     description: 'For freelancers and new businesses that need to be found.',
-    price: 299,
+    price: 99,
     progress: 25,
     features: [
       '1-page website',
@@ -32,7 +32,7 @@ export const pricingPlans: PricingPlan[] = [
     level: 'LEVEL 2',
     name: 'BUSINESS',
     description: 'For local businesses that want clients every week.',
-    price: 799,
+    price: 300,
     progress: 55,
     features: [
       'Up to 6 pages',
@@ -50,7 +50,7 @@ export const pricingPlans: PricingPlan[] = [
     level: 'LEVEL 3',
     name: 'SCALE',
     description: 'For brands that need a shop or custom system to grow.',
-    price: 1499,
+    price: 1000,
     progress: 100,
     features: [
       'E-commerce or custom system',
