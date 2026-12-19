@@ -150,3 +150,32 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+.project-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e8e2f2;
+  border-radius: 20px;
+  background: #f7f4fc;
+  padding: 17px 20px;
+  color: #171025;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.project-input::placeholder {
+  color: #9993a5;
+}
+
+.project-input:focus {
+  border-color: #8146ed;
+  box-shadow: 0 0 0 4px rgba(129, 70, 237, 0.12);
+}
+
+.project-input option {
+  background: white;
+  color: #171025;
+}
+
