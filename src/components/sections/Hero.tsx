@@ -10,42 +10,7 @@ export function Hero() {
   return (
     <section id="home" className="relative min-h-screen overflow-hidden px-6 pt-28 pb-16">
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-        {/* photo + ring */}
-        <div className="relative mx-auto aspect-square w-[min(78vw,360px)]">
-          <motion.div
-            className="absolute inset-0"
-            animate={reduce ? {} : { rotate: 360 }}
-            transition={reduce ? {} : { duration: 20, repeat: Infinity, ease: 'linear' }}
-          >
-            <svg viewBox="0 0 360 360" className="h-full w-full">
-              <defs>
-                <path id="ring" d="M 180,180 m -150,0 a 150,150 0 1,1 300,0 a 150,150 0 1,1 -300,0" />
-              </defs>
-              <text className="fill-muted" style={{ fontSize: 13, letterSpacing: '0.35em', fontFamily: 'JetBrains Mono, monospace' }}>
-                <textPath href="#ring">{ringText.repeat(3)}</textPath>
-              </text>
-            </svg>
-          </motion.div>
-          <div
-            className="absolute inset-[14%] overflow-hidden rounded-full border"
-            style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
-          >
-            <img
-              src={profile.photo}
-              alt="Abdelkarim Ait Yahia (abdelkarimaityahia)"
-              width={360}
-              height={360}
-              className="h-full w-full object-cover"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
-            <div className="absolute inset-0 grid place-items-center font-display text-6xl text-muted/40">
-              
-            </div>
-          </div>
-        </div>
-
+       
         {/* text */}
         <div className="text-center lg:text-left">
           <motion.p
