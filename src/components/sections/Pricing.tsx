@@ -9,7 +9,7 @@ const plans = [
     level: 'LEVEL 1',
     name: 'START',
     description: 'For freelancers and new businesses that need to be found.',
-    price: 99,
+    price: 50,
     progress: 25,
     features: ['1-page website', 'Mobile-first design', 'WhatsApp + contact form', 'Basic Google setup', '1 round of changes'],
     cta: 'Choose Start',
