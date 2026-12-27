@@ -3,22 +3,28 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Layers } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { projects as staticProjects, ProjectItem } from '../../data/projects';
+import { ProjectDetailsModal } from '../layout/ProjectDetailsModal';
+import { ProjectDialog } from '../layout/ProjectDialog';
 
-function ProjectCard({ project }: { project: ProjectItem }) {
+function ProjectCard({
+  project,
+  onOpen,
+}: {
+  project: ProjectItem;
+  onOpen: () => void;
+}) {
   const [imgFailed, setImgFailed] = useState(false);
-  const href = project.liveUrl && project.liveUrl !== '#' ? project.liveUrl : project.repoUrl;
 
   return (
-    <motion.a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+    <motion.button
+      type="button"
+      onClick={onOpen}
       data-project-card
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex shrink-0 snap-start flex-col rounded-[28px] border p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-1 w-[84vw] sm:w-[60vw] md:w-[46vw] lg:w-[420px] xl:w-[460px]"
+      className="group flex shrink-0 snap-start flex-col rounded-[28px] border p-4 sm:p-5 text-left transition-transform duration-300 hover:-translate-y-1 w-[84vw] sm:w-[60vw] md:w-[46vw] lg:w-[420px] xl:w-[460px] cursor-pointer"
       style={{
         background: 'var(--surface-2)',
         borderColor: 'var(--border)',
@@ -54,7 +60,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
         )}
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-4 px-1 pb-1">
+      <div className="mt-5 flex w-full items-center justify-between gap-4 px-1 pb-1">
         <h3
           className="truncate text-lg font-extrabold uppercase tracking-[0.02em] sm:text-xl"
           style={{ color: 'var(--text)' }}
@@ -73,7 +79,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
           <ArrowRight size={18} strokeWidth={2.2} />
         </span>
       </div>
-    </motion.a>
+    </motion.button>
   );
 }
 
@@ -83,6 +89,9 @@ export function Projects() {
   const [loading, setLoading] = useState(true);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [requestPreset, setRequestPreset] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +114,8 @@ export function Projects() {
             liveUrl: d.live_url ?? '#',
             repoUrl: d.github_url ?? '#',
             image: d.image_url ?? `/projects/${i + 1}.jpg`,
+            desktopVideo: d.desktop_video_url ?? d.video_desktop_url ?? undefined,
+            mobileVideo: d.mobile_video_url ?? d.video_mobile_url ?? undefined,
             tint: ['from-white/10 to-white/0', 'from-white/8 to-white/0', 'from-white/6 to-white/0', 'from-white/5 to-white/0'][i % 4],
           }));
           setItems(mapped);
@@ -147,6 +158,12 @@ export function Projects() {
     const card = el.querySelector<HTMLElement>('[data-project-card]');
     const step = card ? card.offsetWidth + 24 : el.clientWidth * 0.8;
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  const handleRequestSimilar = (project: ProjectItem) => {
+    setActiveIndex(null);
+    setRequestPreset(`Hi, I'd like to build a project similar to "${project.title}".\n`);
+    setRequestOpen(true);
   };
 
   return (
@@ -223,12 +240,30 @@ export function Projects() {
             ref={trackRef}
             className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 pt-1 scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {items.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+            {items.map((project, idx) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onOpen={() => setActiveIndex(idx)}
+              />
             ))}
           </div>
         )}
       </div>
+
+      <ProjectDetailsModal
+        projects={items}
+        activeIndex={activeIndex}
+        onClose={() => setActiveIndex(null)}
+        onChangeIndex={setActiveIndex}
+        onRequestSimilar={handleRequestSimilar}
+      />
+
+      <ProjectDialog
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        initialProject={requestPreset}
+      />
     </section>
   );
 }

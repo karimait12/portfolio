@@ -8,6 +8,8 @@ export type ProjectItem = {
   repoUrl: string;
   image: string;
   tint: string;
+  desktopVideo?: string;
+  mobileVideo?: string;
 };
 
 export const projects: ProjectItem[] = [

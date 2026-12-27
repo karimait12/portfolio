@@ -6,6 +6,7 @@ type ProjectDialogProps = {
   open: boolean;
   onClose: () => void;
   initialPlan?: string;
+  initialProject?: string;
 };
 
 const plans = ['Start', 'Business', 'Growth', 'Final Boss', 'Not sure'];
@@ -20,8 +21,9 @@ const websiteTypes = [
   'Other',
 ];
 
-export function ProjectDialog({ open, onClose, initialPlan }: ProjectDialogProps) {
+export function ProjectDialog({ open, onClose, initialPlan, initialProject }: ProjectDialogProps) {
   const [plan, setPlan] = useState('Not sure');
+  const [projectNote, setProjectNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -29,6 +31,12 @@ export function ProjectDialog({ open, onClose, initialPlan }: ProjectDialogProps
   useEffect(() => {
     if (open && initialPlan) setPlan(initialPlan);
   }, [open, initialPlan]);
+
+  useEffect(() => {
+    if (open) {
+      setProjectNote(initialProject || '');
+    }
+  }, [open, initialProject]);
 
   useEffect(() => {
     if (!open) return;
@@ -72,6 +80,7 @@ export function ProjectDialog({ open, onClose, initialPlan }: ProjectDialogProps
       setSuccess(true);
       form.reset();
       setPlan('Not sure');
+      setProjectNote('');
     } catch {
       setError('Something went wrong. Please try again or contact me on WhatsApp.');
     } finally {
@@ -225,6 +234,8 @@ export function ProjectDialog({ open, onClose, initialPlan }: ProjectDialogProps
                       name="project"
                       required
                       rows={4}
+                      value={projectNote}
+                      onChange={(e) => setProjectNote(e.target.value)}
                       placeholder="What do you do? Who are your clients? What's your vision?"
                       className="project-input project-textarea"
                     />
