@@ -8,11 +8,10 @@ export function Hero() {
   const reduce = useReducedMotion();
 
   return (
-    <section id="home" className="relative min-h-screen overflow-hidden px-6 pt-28 pb-16">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
-       
+    <section id="home" className="relative flex min-h-[min(100svh,760px)] items-center justify-center overflow-hidden px-6 pt-28 pb-16 md:pt-32 md:pb-20">
+      <div className="mx-auto w-full max-w-4xl">
         {/* text */}
-        <div className="text-center lg:text-left">
+        <div className="text-center">
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -42,7 +41,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-xl text-muted lg:mx-0 mx-auto"
+            className="mx-auto mt-6 max-w-xl text-muted"
             style={{ fontSize: '1.05rem', lineHeight: 1.6 }}
           >
             {profile.bio}
@@ -52,7 +51,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
+            className="mt-8 flex flex-wrap items-center justify-center gap-4"
           >
             <a
               href="#projects"

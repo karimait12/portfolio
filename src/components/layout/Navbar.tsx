@@ -67,10 +67,10 @@ export function Navbar() {
         style={{
           background:
             scrolled || menuOpen
-              ? 'color-mix(in srgb, var(--bg) 82%, transparent)'
+              ? 'color-mix(in srgb, var(--bg) 94%, transparent)'
               : 'transparent',
-          backdropFilter: scrolled || menuOpen ? 'blur(16px)' : 'none',
-          WebkitBackdropFilter: scrolled || menuOpen ? 'blur(16px)' : 'none',
+          backdropFilter: scrolled || menuOpen ? 'blur(20px)' : 'none',
+          WebkitBackdropFilter: scrolled || menuOpen ? 'blur(20px)' : 'none',
           borderBottom:
             scrolled || menuOpen ? '1px solid var(--border)' : '1px solid transparent',
         }}
