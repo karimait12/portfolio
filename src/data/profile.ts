@@ -22,7 +22,7 @@ export const profile = {
 
 export const navLinks = [
   { label: 'Home', href: '#home' },
-  { label: 'Experience', href: '#experience' },
   { label: 'Projects', href: '#projects' },
+  { label: 'Pricing', href: '#pricing' },
   { label: 'Contact', href: '#contact' },
 ];

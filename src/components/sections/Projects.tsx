@@ -1,109 +1,97 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Github } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Layers } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
 import { projects as staticProjects, ProjectItem } from '../../data/projects';
 
-function ProjectCard({ project, index, total, progress }: { project: ProjectItem; index: number; total: number; progress: ReturnType<typeof useScroll>['scrollYProgress'] }) {
-  const isLast = index === total - 1;
-  const start = index / total;
-  const input = isLast ? [0, 1] : [start, 1];
-  const outputScale = isLast ? [1, 1] : [1, 0.94];
-  const outputOpacity = isLast ? [1, 1] : [1, 0.6];
-  const scale = useTransform(progress, input, outputScale);
-  const opacity = useTransform(progress, input, outputOpacity);
+function ProjectCard({ project }: { project: ProjectItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const href = project.liveUrl && project.liveUrl !== '#' ? project.liveUrl : project.repoUrl;
 
   return (
-    <motion.article
-      style={{
-        scale,
-        opacity,
-        top: 96 + index * 16,
-        zIndex: index + 1,
-        transformOrigin: 'top center',
-      }}
-      className="sticky mb-6 min-h-[0vh] overflow-hidden rounded-3xl border"
-      initial={{ opacity: 0, y: 40 }}
+    <motion.a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-project-card
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex shrink-0 snap-start flex-col rounded-[28px] border p-4 sm:p-5 transition-transform duration-300 hover:-translate-y-1 w-[84vw] sm:w-[60vw] md:w-[46vw] lg:w-[420px] xl:w-[460px]"
+      style={{
+        background: 'var(--surface-2)',
+        borderColor: 'var(--border)',
+      }}
     >
       <div
-        className="relative grid gap-0 md:grid-cols-2"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] border"
+        style={{
+          background: 'var(--surface)',
+          borderColor: 'var(--border)',
+        }}
       >
-        <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${project.tint}`} />
-        <div className="relative aspect-[4/3] overflow-hidden md:aspect-auto">
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${project.tint}`}
-            style={{ background: 'var(--surface-2)' }}
-          />
-          <motion.img
+        {!imgFailed ? (
+          <img
             src={project.image}
             alt={project.title}
-            className="absolute inset-0 h-full w-full object-cover"
-            whileHover={{ scale: 1.06 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
-            }}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            onError={() => setImgFailed(true)}
           />
-        </div>
-        <div className="flex flex-col justify-between gap-6 p-6 md:p-8">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">{project.index}</p>
-            <h3 className="mt-3 font-display text-3xl md:text-4xl">{project.title}</h3>
-            <p className="mt-4 text-sm leading-relaxed text-muted">{project.description}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.tags.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em]"
-                  style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em]"
-              style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
+              {project.index}
+            </span>
+            <span
+              className="font-display text-2xl tracking-wide sm:text-3xl"
+              style={{ color: 'var(--text)' }}
             >
-              See live <ArrowUpRight size={13} />
-            </a>
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub repository"
-              className="grid h-10 w-10 place-items-center rounded-full border"
-              style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
-            >
-              <Github size={15} />
-            </a>
+              {project.title}
+            </span>
           </div>
-        </div>
+        )}
       </div>
-    </motion.article>
+
+      <div className="mt-5 flex items-center justify-between gap-4 px-1 pb-1">
+        <h3
+          className="truncate text-lg font-extrabold uppercase tracking-[0.02em] sm:text-xl"
+          style={{ color: 'var(--text)' }}
+        >
+          {project.title}
+        </h3>
+
+        <span
+          aria-hidden="true"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:translate-x-1"
+          style={{
+            background: 'var(--accent)',
+            color: 'var(--accent-contrast)',
+          }}
+        >
+          <ArrowRight size={18} strokeWidth={2.2} />
+        </span>
+      </div>
+    </motion.a>
   );
 }
 
 export function Projects() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const trackRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<ProjectItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+        const { data, error } = await supabase
+          .from('projects')
+          .select('*')
+          .order('created_at', { ascending: false });
         if (cancelled) return;
         if (error || !data || data.length === 0) {
           setItems(staticProjects);
@@ -129,33 +117,117 @@ export function Projects() {
         }
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  const updateScrollState = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = trackRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState);
+    return () => {
+      el.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
+    };
+  }, [items.length, loading, updateScrollState]);
+
+  const scrollByCard = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('[data-project-card]');
+    const step = card ? card.offsetWidth + 24 : el.clientWidth * 0.8;
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
   return (
-    <section id="projects" ref={ref} className="relative px-6 py-24">
-      <div className="mx-auto max-w-6xl">
+    <section id="projects" className="relative overflow-hidden py-24">
+      <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-8 flex items-center justify-between gap-4"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted">03 — Projects</p>
-          <h2 className="mt-2 font-display text-4xl md:text-6xl">SELECTED WORK</h2>
-        </motion.div>
+          <div className="flex items-center gap-3.5 sm:gap-4">
+            <span
+              aria-hidden="true"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border shadow-sm"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
+              }}
+            >
+              <Layers size={22} strokeWidth={2} />
+            </span>
+            <h2
+              className="text-2xl font-extrabold uppercase tracking-[0.04em] sm:text-3xl md:text-4xl"
+              style={{ color: 'var(--text)' }}
+            >
+              Projects
+            </h2>
+          </div>
 
-        <div className="relative">
-          {loading ? (
-            <div className="flex items-center justify-center py-16">
-              <span className="h-8 w-8 animate-spin rounded-full border-2 border-t-transparent" style={{ borderColor: 'var(--border)', borderTopColor: 'var(--accent)' }} />
-            </div>
-          ) : (
-            items.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} total={items.length} progress={scrollYProgress} />
-          )))}
-        </div>
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => scrollByCard(-1)}
+              disabled={!canPrev}
+              aria-label="Previous projects"
+              className="grid h-11 w-11 place-items-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:h-12 sm:w-12"
+              style={{
+                background: 'var(--accent)',
+                color: 'var(--accent-contrast)',
+              }}
+            >
+              <ArrowLeft size={18} strokeWidth={2.2} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCard(1)}
+              disabled={!canNext}
+              aria-label="Next projects"
+              className="grid h-11 w-11 place-items-center rounded-full transition-all duration-200 hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 sm:h-12 sm:w-12"
+              style={{
+                background: 'var(--accent)',
+                color: 'var(--accent-contrast)',
+              }}
+            >
+              <ArrowRight size={18} strokeWidth={2.2} />
+            </button>
+          </div>
+        </motion.div>
+      </div>
+
+      <div className="mx-auto max-w-6xl">
+        {loading ? (
+          <div className="flex items-center justify-center py-16">
+            <span
+              className="h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"
+              style={{ borderColor: 'var(--border)', borderTopColor: 'var(--accent)' }}
+            />
+          </div>
+        ) : (
+          <div
+            ref={trackRef}
+            className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 pt-1 scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {items.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
