@@ -6,6 +6,9 @@ export interface Project {
   github_url?: string;
   live_url?: string;
   image_url?: string;
+  type?: string;
+  desktop_video_url?: string;
+  mobile_video_url?: string;
   featured: boolean;
   created_at: string;
 }

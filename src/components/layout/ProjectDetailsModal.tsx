@@ -240,6 +240,14 @@ export function ProjectDetailsModal({
                 <span className="truncate text-sm font-medium text-muted">
                   {project.title}
                 </span>
+                {project.type && (
+                  <>
+                    <span aria-hidden="true" className="hidden text-muted sm:inline">·</span>
+                    <span className="hidden whitespace-nowrap font-mono text-[11px] text-muted sm:inline">
+                      {project.type}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div className="flex shrink-0 items-center gap-2">

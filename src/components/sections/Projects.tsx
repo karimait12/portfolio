@@ -92,6 +92,7 @@ export function Projects() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
   const [requestPreset, setRequestPreset] = useState('');
+  const [requestWebsiteType, setRequestWebsiteType] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,6 +110,7 @@ export function Projects() {
             id: d.id ?? `proj-${i}`,
             index: `${String(i + 1).padStart(2, '0')} / ${String(data.length).padStart(2, '0')}`,
             title: (d.title ?? '').toUpperCase(),
+            type: d.type ?? d.website_type ?? d.category ?? undefined,
             description: d.description ?? '',
             tags: d.tags ?? [],
             liveUrl: d.live_url ?? '#',
@@ -163,6 +165,7 @@ export function Projects() {
   const handleRequestSimilar = (project: ProjectItem) => {
     setActiveIndex(null);
     setRequestPreset(`Hi, I'd like to build a project similar to "${project.title}".\n`);
+    setRequestWebsiteType(project.type || 'Business website');
     setRequestOpen(true);
   };
 
@@ -263,6 +266,7 @@ export function Projects() {
         open={requestOpen}
         onClose={() => setRequestOpen(false)}
         initialProject={requestPreset}
+        initialWebsiteType={requestWebsiteType}
       />
     </section>
   );

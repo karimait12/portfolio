@@ -1,28 +1,27 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { WEBSITE_TYPES } from '../../data/projects';
 
 type ProjectDialogProps = {
   open: boolean;
   onClose: () => void;
   initialPlan?: string;
   initialProject?: string;
+  initialWebsiteType?: string;
 };
 
 const plans = ['Start', 'Business', 'Growth', 'Final Boss', 'Not sure'];
 
-const websiteTypes = [
-  'Business website',
-  'Portfolio',
-  'E-commerce',
-  'Landing page',
-  'Web application',
-  'Blog / News',
-  'Other',
-];
-
-export function ProjectDialog({ open, onClose, initialPlan, initialProject }: ProjectDialogProps) {
+export function ProjectDialog({
+  open,
+  onClose,
+  initialPlan,
+  initialProject,
+  initialWebsiteType,
+}: ProjectDialogProps) {
   const [plan, setPlan] = useState('Not sure');
+  const [websiteType, setWebsiteType] = useState<string>('Business website');
   const [projectNote, setProjectNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -35,8 +34,9 @@ export function ProjectDialog({ open, onClose, initialPlan, initialProject }: Pr
   useEffect(() => {
     if (open) {
       setProjectNote(initialProject || '');
+      setWebsiteType(initialWebsiteType || 'Business website');
     }
-  }, [open, initialProject]);
+  }, [open, initialProject, initialWebsiteType]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +80,7 @@ export function ProjectDialog({ open, onClose, initialPlan, initialProject }: Pr
       setSuccess(true);
       form.reset();
       setPlan('Not sure');
+      setWebsiteType('Business website');
       setProjectNote('');
     } catch {
       setError('Something went wrong. Please try again or contact me on WhatsApp.');
@@ -215,10 +216,19 @@ export function ProjectDialog({ open, onClose, initialPlan, initialProject }: Pr
                   <div className="project-grid">
                     <div className="project-field">
                       <label htmlFor="project-type">Website type</label>
-                      <select id="project-type" name="websiteType" defaultValue="Business website" className="project-input">
-                        {websiteTypes.map((type) => (
+                      <select
+                        id="project-type"
+                        name="websiteType"
+                        value={websiteType}
+                        onChange={(e) => setWebsiteType(e.target.value)}
+                        className="project-input"
+                      >
+                        {WEBSITE_TYPES.map((type) => (
                           <option key={type} value={type}>{type}</option>
                         ))}
+                        {websiteType && !(WEBSITE_TYPES as readonly string[]).includes(websiteType) && (
+                          <option value={websiteType}>{websiteType}</option>
+                        )}
                       </select>
                     </div>
                     <div className="project-field">
