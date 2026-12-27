@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Github,
   Image as ImageIcon,
   Monitor,
   Smartphone,
@@ -150,7 +149,6 @@ export function ProjectDetailsModal({
 
   const canNavigate = projects.length > 1;
   const hasLiveUrl = Boolean(project?.liveUrl && project.liveUrl !== '#');
-  const hasRepoUrl = Boolean(project?.repoUrl && project.repoUrl !== '#');
 
   useEffect(() => {
     setImgFailed(false);
@@ -502,23 +500,6 @@ export function ProjectDetailsModal({
                     >
                       <span>Live preview</span>
                       <ArrowUpRight size={16} />
-                    </a>
-                  )}
-
-                  {hasRepoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full border px-5 text-sm font-medium whitespace-nowrap transition-colors duration-150 hover:opacity-80 active:scale-[0.98]"
-                      style={{
-                        borderColor: 'var(--border)',
-                        background: 'var(--surface-2)',
-                        color: 'var(--text)',
-                      }}
-                    >
-                      <Github size={16} />
-                      <span>Source code</span>
                     </a>
                   )}
                 </div>

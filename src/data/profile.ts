@@ -11,7 +11,7 @@ export const profile = {
   monoLabel: 'ABDELKARIM AITYAHIA • SOFTWARE DEVELOPER',
   headline: 'BUILDING DIGITAL PRODUCTS WITH CLARITY AND CRAFT.',
   headlineLines: ['BUILDING', 'DIGITAL', 'PRODUCTS.'],
-  bio: "I'm Abdelkarim Ait Yahia, a software developer from Morocco who builds fast, accessible web and mobile products. I care about clean interfaces, solid performance, and shipping things that work.",
+  bio: "I'm Abdelkarim, a developer from Morocco. I build fast, clean web and mobile apps.",
   email: CONTACT_EMAIL,
   location: 'Somewhere, Earth',
   role: 'Software Developer',
